@@ -25,13 +25,18 @@ def _fmt_pct(x):
     return "n/a" if x is None else f"{x:+.1f}%"
 
 
+def _fmt_money(x):
+    return "tidak tersedia" if x is None else f"${x:,.0f}"
+
+
 def template_quote(row):
     if row is None:
         return "Koin itu tidak terdaftar di CoinMarketCap, jadi tidak ada data live-nya di sini. Meme kecil yang cuma ada di DEX memang sering belum masuk CMC."
+    rank = f"#{row['rank']}" if row.get("rank") else "belum berperingkat"
     return (
         f"{row['name']} ({row['symbol']}) sekarang {_fmt_price(row['price'])}, "
         f"gerak 1 jam {_fmt_pct(row['pct_1h'])}, 24 jam {_fmt_pct(row['pct_24h'])}, 7 hari {_fmt_pct(row['pct_7d'])}. "
-        f"Volume 24 jam ${row['volume_24h']:,.0f}, market cap ${row['market_cap']:,.0f}, peringkat CMC #{row['rank']}."
+        f"Volume 24 jam {_fmt_money(row['volume_24h'])}, market cap {_fmt_money(row['market_cap'])}, peringkat CMC {rank}."
     )
 
 

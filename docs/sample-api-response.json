@@ -1,0 +1,93 @@
+{
+ "status": {
+  "timestamp": "2026-12-02T11:58:43.944Z",
+  "error_code": "0",
+  "error_message": "",
+  "elapsed": 6,
+  "credit_count": 1
+ },
+ "data": [
+  {
+   "tags": [
+    {
+     "slug": "memes",
+     "name": "Memes",
+     "category": "INDUSTRY"
+    },
+    {
+     "slug": "ethereum-ecosystem",
+     "name": "Ethereum Ecosystem",
+     "category": "PLATFORM"
+    },
+    {
+     "slug": "solana-ecosystem",
+     "name": "Solana Ecosystem",
+     "category": "PLATFORM"
+    },
+    {
+     "slug": "binance-ecosystem",
+     "name": "Binance Ecosystem",
+     "category": "CATEGORY"
+    },
+    {
+     "slug": "binance-listing",
+     "name": "Binance Listing",
+     "category": "CATEGORY"
+    },
+    {
+     "slug": "etherlink-ecosystem",
+     "name": "Etherlink Ecosystem",
+     "category": "PLATFORM"
+    }
+   ],
+   "id": 24478,
+   "name": "Pepe",
+   "symbol": "PEPE",
+   "slug": "pepe",
+   "is_active": 1,
+   "infinite_supply": false,
+   "is_fiat": 0,
+   "circulating_supply": 413772343402507.75,
+   "total_supply": 413772343402507.75,
+   "max_supply": 413772343402507.75,
+   "date_added": "2023-04-17T06:18:08.000Z",
+   "num_market_pairs": 733,
+   "cmc_rank": 43,
+   "last_updated": "2026-12-02T11:58:37.409Z",
+   "tvl_ratio": null,
+   "platform": {
+    "id": 1027,
+    "slug": "ethereum",
+    "name": "Ethereum",
+    "symbol": "ETH",
+    "token_address": "0x6982508145454ce325ddbe47a25d4ec3d2311933"
+   },
+   "self_reported_circulating_supply": null,
+   "self_reported_market_cap": null,
+   "minted_market_cap": 1433973031.7,
+   "quote": [
+    {
+     "id": 2781,
+     "symbol": "USD",
+     "price": 3.465608696592e-06,
+     "volume_24h": 282271169.2723199,
+     "volume_change_24h": -23.439008445255,
+     "cex_volume_24h": 281216853.3404623,
+     "dex_volume_24h": 1054315.931857606,
+     "percent_change_1h": 0.709916410348,
+     "percent_change_24h": -4.835732994153,
+     "percent_change_7d": 1.642483999916,
+     "percent_change_30d": -28.425219134181,
+     "percent_change_60d": -19.121863365189,
+     "percent_change_90d": -0.470411347335,
+     "market_cap": 1433973031.7048886,
+     "market_cap_dominance": 0.0696,
+     "fully_diluted_market_cap": 1433973031.7,
+     "minted_market_cap": 1433973031.7,
+     "tvl": null,
+     "last_updated": "2026-12-02T11:57:02.000Z"
+    }
+   ]
+  }
+ ]
+}

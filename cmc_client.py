@@ -19,6 +19,30 @@ CACHE_TTL = 60
 _cache = {}
 
 
+def _load_dotenv():
+    """Load CMC_API_KEY/GROQ_API_KEY from a local .env if not already set.
+
+    Dependency-free: reads KEY=VALUE lines from .env next to this file
+    (or the current directory). Existing environment variables win.
+    """
+    here = os.path.dirname(os.path.abspath(__file__))
+    for path in (os.path.join(here, ".env"), ".env"):
+        try:
+            with open(path) as f:
+                for line in f:
+                    line = line.strip()
+                    if not line or line.startswith("#") or "=" not in line:
+                        continue
+                    k, v = line.split("=", 1)
+                    os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+            return
+        except OSError:
+            continue
+
+
+_load_dotenv()
+
+
 class CMCError(Exception):
     pass
 
@@ -49,7 +73,8 @@ def _get(path, params=None):
             raise TierError(f"{path}: butuh tier lebih tinggi dari plan saat ini")
         raise CMCError(f"{path}: HTTP {e.code} {body[:200]}")
     status = data.get("status", {})
-    if status.get("error_code"):
+    code = status.get("error_code")
+    if code not in (0, "0", None):
         msg = status.get("error_message", "")
         if "plan" in msg.lower() or "subscription" in msg.lower():
             raise TierError(f"{path}: {msg}")
@@ -60,9 +85,22 @@ def _get(path, params=None):
 
 def resolve_symbol(symbol):
     """Symbol/name -> CMC id via /v1/cryptocurrency/map. None if not listed."""
-    data = _get("/v1/cryptocurrency/map", {"symbol": symbol.upper()})
+    try:
+        data = _get("/v1/cryptocurrency/map", {"symbol": symbol.upper()})
+    except CMCError as e:
+        if "invalid value" in str(e).lower():
+            return None  # CMC rejects unknown symbols outright: treat as not listed
+        raise
     rows = data.get("data") or []
     return rows[0] if rows else None
+
+
+def _usd(entry):
+    """USD quote dict from an entry; v3 returns quote as a list, v1/v2 as a dict."""
+    q = entry.get("quote") or {}
+    if isinstance(q, list):
+        return next((x for x in q if x.get("symbol") == "USD"), q[0] if q else {})
+    return q.get("USD") or {}
 
 
 def quote(symbol):
@@ -71,10 +109,14 @@ def quote(symbol):
     if meta is None:
         return None
     data = _get("/v3/cryptocurrency/quotes/latest", {"id": meta["id"], "convert": "USD"})
-    entry = (data.get("data") or {}).get(str(meta["id"]))
+    raw = data.get("data")
+    if isinstance(raw, list):
+        entry = next((e for e in raw if e.get("id") == meta["id"]), raw[0] if raw else None)
+    else:
+        entry = (raw or {}).get(str(meta["id"]))
     if not entry:
         return None
-    usd = entry["quote"]["USD"]
+    usd = _usd(entry)
     return {
         "id": meta["id"],
         "name": entry.get("name"),
@@ -94,7 +136,7 @@ def listings(limit=100):
     data = _get("/v3/cryptocurrency/listings/latest", {"limit": limit, "convert": "USD"})
     out = []
     for e in data.get("data") or []:
-        usd = e["quote"]["USD"]
+        usd = _usd(e)
         out.append({
             "id": e.get("id"), "name": e.get("name"), "symbol": e.get("symbol"),
             "price": usd.get("price"), "volume_24h": usd.get("volume_24h"),
@@ -113,7 +155,7 @@ def gainers_losers(limit=10):
         data = _get("/v1/cryptocurrency/trending/gainers-losers", {"limit": limit, "convert": "USD"})
         rows = []
         for e in data.get("data") or []:
-            usd = e["quote"]["USD"]
+            usd = _usd(e)
             rows.append({
                 "id": e.get("id"), "name": e.get("name"), "symbol": e.get("symbol"),
                 "price": usd.get("price"), "volume_24h": usd.get("volume_24h"),
@@ -136,7 +178,7 @@ def trending(limit=10):
         data = _get("/v1/cryptocurrency/trending/latest", {"limit": limit, "convert": "USD"})
         rows = []
         for e in data.get("data") or []:
-            usd = e["quote"]["USD"]
+            usd = _usd(e)
             rows.append({
                 "id": e.get("id"), "name": e.get("name"), "symbol": e.get("symbol"),
                 "price": usd.get("price"), "volume_24h": usd.get("volume_24h"),
@@ -159,7 +201,7 @@ def new_listings(limit=10):
         data = _get("/v1/cryptocurrency/listings/new", {"limit": limit, "convert": "USD"})
         rows = []
         for e in data.get("data") or []:
-            usd = e["quote"]["USD"]
+            usd = _usd(e)
             rows.append({
                 "id": e.get("id"), "name": e.get("name"), "symbol": e.get("symbol"),
                 "price": usd.get("price"), "volume_24h": usd.get("volume_24h"),
